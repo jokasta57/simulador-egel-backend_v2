@@ -78,9 +78,10 @@ export const revalidarToken = async (req, res) => {
         const apellido_materno = req.apellido_materno;
         const role = req.role;
         const numero_identificacion = req.numero_identificacion;
+        const carrera = req.carrera;
 
         //Generar un nuevo JWT y retornarlo en esta peticion
-        const token = await generarJWT(id, nombre, apellido_paterno,apellido_materno,  role, numero_identificacion);
+        const token = await generarJWT(id, nombre, apellido_paterno,apellido_materno,  role, numero_identificacion, carrera);
 
         let additionalInfo;
         if(role === 'student'){

@@ -312,7 +312,7 @@ export const obtenerRevisionPorIntentoService = async (id_intento, page, limit) 
             status: 200,
             ok: true,
             intento,
-            examen: intento.Examen,
+            examen: intento.examen,
             preguntas: formattedQuestions,
             totalPreguntas,
             totalPages: Math.ceil(totalPreguntas / limit),

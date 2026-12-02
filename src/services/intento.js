@@ -29,10 +29,13 @@ export const crearIntentoService = async(numero_cuenta, id_examen) => {
         }
 
     } catch (error) {
-        return res.status(500).json({
+        console.error('[intento]', error);
+        return {
+            status: 500,
             ok: false,
-            msg: "Error en el servidor"
-        })
+            msg: "Error en el servidor",
+            intento: null
+        }
     }
 }
 
@@ -67,10 +70,13 @@ export const obtenerIntentoPorIdService = async(id_intento) => {
         }
 
     } catch (error) {
-        return res.status(500).json({
+        console.error('[intento]', error);
+        return {
+            status: 500,
             ok: false,
-            msg: "Error en el servidor"
-        })
+            msg: "Error en el servidor",
+            intento: null
+        }
     }
 }
 
@@ -101,9 +107,12 @@ export const actualizarIntentoService = async(id_intento, calificacion) => {
         }
 
     } catch (error) {
-        return res.status(500).json({
+        console.error('[intento]', error);
+        return {
+            status: 500,
             ok: false,
-            msg: "Error en el servidor"
-        })
+            msg: "Error en el servidor",
+            intento: null
+        }
     }
 }

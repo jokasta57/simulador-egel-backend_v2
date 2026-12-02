@@ -1,6 +1,6 @@
 import pkg from "sequelize";
 const { Op } = pkg;
-import { Opcion } from "../models/asociaciones.js";
+import { Opcion, Respuesta } from "../models/asociaciones.js";
 import { eliminarCloudinary, subirCloudinary } from "../uploads/cloudinary.js";
 
 export const crearOpcionService = async (id_pregunta, contenido, es_correcta, imagen) => {
@@ -76,7 +76,7 @@ export const crearOpcionService = async (id_pregunta, contenido, es_correcta, im
         };
 
     } catch (error) {
-        conso|le.log(error);
+        console.error('[crearOpcionService]', error);
         return {
             ok: false,
             status: 500,
@@ -95,6 +95,16 @@ export const eliminarOpcionService = async (id_opcion) => {
                 ok: false,
                 status: 404,
                 msg: 'Esta opcion no existe'
+            }
+        }
+
+        // No se puede borrar una opcion que ya fue elegida por algun estudiante
+        const respuestas = await Respuesta.count({ where: { id_opcion } });
+        if (respuestas > 0) {
+            return {
+                ok: false,
+                status: 409,
+                msg: 'No se puede eliminar porque ya tiene respuestas de estudiantes.'
             }
         }
 

@@ -309,6 +309,7 @@ export const eliminarPreguntaService = async (id_pregunta) => {
         const pregunta = await Pregunta.findByPk(id_pregunta, { transaction });
 
         if (!pregunta) {
+            await transaction.rollback();
             return {
                 ok: false,
                 status: 404,
@@ -324,6 +325,20 @@ export const eliminarPreguntaService = async (id_pregunta) => {
             where: { id_pregunta },
             transaction,
         });
+
+        // No se puede borrar si algun estudiante ya eligio una de sus opciones
+        const idsOpciones = opcionesRelacionadas.map((o) => o.id_opcion);
+        if (idsOpciones.length > 0) {
+            const respuestas = await Respuesta.count({ where: { id_opcion: idsOpciones }, transaction });
+            if (respuestas > 0) {
+                await transaction.rollback();
+                return {
+                    ok: false,
+                    status: 409,
+                    msg: 'No se puede eliminar porque ya tiene respuestas de estudiantes.',
+                };
+            }
+        }
 
         // Eliminar imágenes de Cloudinary asociadas a las opciones
         for (const opcion of opcionesRelacionadas) {
