@@ -1,5 +1,5 @@
 import pkg from "sequelize";
-const { col, fn, literal } = pkg;
+const { col, fn, literal, Op } = pkg;
 import { Estudiante, Examen, Intento_examen, Opcion, Pregunta, Respuesta } from "../models/asociaciones.js"
 
 export const obtenerResultadosService = async (numero_cuenta) => {
@@ -246,9 +246,13 @@ export const obtenerRevisionPorIntentoService = async (id_intento, page, limit) 
             intento.setDataValue('calificacion', calificacion);
         }
 
-        let numeroIntento = await Intento_examen.findAll({
-            attributes: ['id_intento'],
-            where: { id_examen: intento.examen.id_examen }
+        // Posicion de este intento entre los intentos del MISMO estudiante en ese examen (1, 2, 3...)
+        const numeroIntento = await Intento_examen.count({
+            where: {
+                numero_cuenta: intento.numero_cuenta,
+                id_examen: intento.id_examen,
+                id_intento: { [Op.lte]: intento.id_intento }
+            }
         })
 
         if (!intento) {
@@ -327,7 +331,7 @@ export const obtenerRevisionPorIntentoService = async (id_intento, page, limit) 
             totalPreguntas,
             totalPages: Math.ceil(totalPreguntas / limit),
             currentPage: parseInt(page),
-            numeroIntento: numeroIntento.length,
+            numeroIntento,
         };
 
     } catch (error) {
