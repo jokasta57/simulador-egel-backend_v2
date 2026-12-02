@@ -2,7 +2,8 @@ import { obtenerPorcentajeAprobadoService, obtenerPorcentajeFechasService, obten
 
 
 export const obtenerPorcentajeAprobados = async(req, res) => {
-    const { carrera } = req.query
+    // admin: su carrera (query o token); superadmin: todas si no envía carrera
+    const carrera = req.query.carrera || (req.role === 'superadmin' ? undefined : req.carrera)
     try {
         const { status, ok , msg, historialAprobados, porcentajes, datosInicio } = await obtenerPorcentajeAprobadoService(carrera)
 
@@ -14,7 +15,7 @@ export const obtenerPorcentajeAprobados = async(req, res) => {
             datosInicio
         })
     } catch (error) {
-        res.status(500),json({
+        res.status(500).json({
             ok: false,
             msg: 'Error en el servidor'
         })
@@ -22,7 +23,8 @@ export const obtenerPorcentajeAprobados = async(req, res) => {
 }
 
 export const obtenerPorcentajeFechas = async(req, res) => {
-    const { carrera } = req.query
+    // admin: su carrera (query o token); superadmin: todas si no envía carrera
+    const carrera = req.query.carrera || (req.role === 'superadmin' ? undefined : req.carrera)
     try {
         const { status, ok , msg, porcentajesPorFecha  } = await obtenerPorcentajeFechasService(carrera)
 
@@ -32,7 +34,7 @@ export const obtenerPorcentajeFechas = async(req, res) => {
             porcentajesPorFecha 
         })
     } catch (error) {
-        res.status(500),json({
+        res.status(500).json({
             ok: false,
             msg: 'Error en el servidor'
         })
@@ -40,7 +42,8 @@ export const obtenerPorcentajeFechas = async(req, res) => {
 }
 
 export const obtenerBorradores = async(req, res) => {
-    const { carrera } = req.query
+    // admin: su carrera (query o token); superadmin: todas si no envía carrera
+    const carrera = req.query.carrera || (req.role === 'superadmin' ? undefined : req.carrera)
     try {
         const { status, ok , msg, borradores  } = await obtenerBorradoresService(carrera)
 
@@ -50,7 +53,7 @@ export const obtenerBorradores = async(req, res) => {
             borradores 
         })
     } catch (error) {
-        res.status(500),json({
+        res.status(500).json({
             ok: false,
             msg: 'Error en el servidor'
         })
@@ -69,7 +72,7 @@ export const obtenerRendimientoPorPregunta = async(req, res) => {
             intentos 
         })
     } catch (error) {
-        res.status(500),json({
+        res.status(500).json({
             ok: false,
             msg: 'Error en el servidor'
         })
@@ -77,7 +80,8 @@ export const obtenerRendimientoPorPregunta = async(req, res) => {
 }
 
 export const obtenerUltimoExamenAplicado = async(req, res) => {
-    const { carrera } = req.query
+    // admin: su carrera (query o token); superadmin: todas si no envía carrera
+    const carrera = req.query.carrera || (req.role === 'superadmin' ? undefined : req.carrera)
     try {
         const { status, ok , msg, examen } = await obtenerUltimoExamenAplicadoService(carrera);
 
@@ -87,7 +91,7 @@ export const obtenerUltimoExamenAplicado = async(req, res) => {
             examen 
         })
     } catch (error) {
-        res.status(500),json({
+        res.status(500).json({
             ok: false,
             msg: 'Error en el servidor'
         })
@@ -107,7 +111,7 @@ export const obtenerCalificacionesYResumen = async(req, res) => {
             resumen
         })
     } catch (error) {
-        res.status(500),json({
+        res.status(500).json({
             ok: false,
             msg: 'Error en el servidor'
         })

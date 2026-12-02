@@ -2,13 +2,16 @@ import pkg from "sequelize";
 const { Op, Sequelize } = pkg;
 import { Estudiante, Examen, Intento_examen, Opcion, Pregunta, Respuesta } from "../models/asociaciones.js"
 
+// superadmin sin carrera ve todo; admin (o superadmin con carrera) filtra por carrera
+const filtroCarrera = (carrera) => carrera ? { carrera } : {};
+
 export const obtenerPorcentajeAprobadoService = async (carrera) => {
     let datosInicio = {}
     let historialAprobados = {}
     let porcentajes = {}
     try {
         //Numero de examenes
-        const examenes = await Examen.findAll({ where: { carrera } });
+        const examenes = await Examen.findAll({ where: filtroCarrera(carrera) });
         if (!examenes || examenes.length === 0) return {
             status: 404,
             ok: false,
@@ -19,7 +22,7 @@ export const obtenerPorcentajeAprobadoService = async (carrera) => {
         datosInicio.totalExamenes = examenes.length;
 
         //Numero de estudiantes
-        const estudiantes = await Estudiante.findAll({ where: { carrera } })
+        const estudiantes = await Estudiante.findAll({ where: filtroCarrera(carrera) })
 
         if (!estudiantes) datosInicio.estudiantesRegistrados = 0;
         datosInicio.estudiantesRegistrados = estudiantes.length;
@@ -29,7 +32,7 @@ export const obtenerPorcentajeAprobadoService = async (carrera) => {
             include: [{
                 model: Examen,
                 attributes: ['nombre'],
-                where: { carrera }
+                where: filtroCarrera(carrera)
             }],
             order: [["fecha_aplicacion", 'DESC']]
         })
@@ -42,7 +45,7 @@ export const obtenerPorcentajeAprobadoService = async (carrera) => {
             include: [{
                 model: Examen,
                 attributes: [],
-                where: { carrera }
+                where: filtroCarrera(carrera)
             }],
         });
 
@@ -50,7 +53,7 @@ export const obtenerPorcentajeAprobadoService = async (carrera) => {
             include: [{
                 model: Examen,
                 attributes: [],
-                where: { carrera }
+                where: filtroCarrera(carrera)
             }],
             where: {
                 calificacion: { [Op.gte]: 70 } // Calificación mayor o igual a 70
@@ -96,7 +99,7 @@ export const obtenerPorcentajeFechasService = async (carrera) => {
             include: [{
                 model: Examen,
                 attributes: [],
-                where: { carrera }
+                where: filtroCarrera(carrera)
             }],
             group: ["fecha_aplicacion", 'examen.nombre', 'examen.id_examen'],
             order: [["fecha_aplicacion", "ASC"]]
@@ -154,7 +157,7 @@ export const obtenerBorradoresService = async (carrera) => {
 
         const borradores = await Examen.findAll({
             where: {
-                carrera,
+                ...filtroCarrera(carrera),
                 estado: 'borrador'
             }
         })
@@ -315,7 +318,7 @@ export const obtenerUltimoExamenAplicadoService = async(carrera) => {
             include: [{
                 model: Examen,
                 attributes: ['nombre'],
-                where: { carrera }
+                where: filtroCarrera(carrera)
             }],
             order: [["fecha_aplicacion", 'DESC']]
         })
