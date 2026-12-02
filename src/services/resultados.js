@@ -236,6 +236,16 @@ export const obtenerRevisionPorIntentoService = async (id_intento, page, limit) 
             }
         }
 
+        // Si la calificacion nunca se guardo (p. ej. no se abrio la pantalla de resultados),
+        // se calcula aqui y se persiste para que la revision no muestre 0 %.
+        if (intento.calificacion === null || intento.calificacion === undefined) {
+            const correctas = await Respuesta.count({ where: { id_intento, es_correcta: true } });
+            const total = await Pregunta.count({ where: { id_examen: intento.id_examen } });
+            const calificacion = total > 0 ? Math.round((correctas * 100) / total) : 0;
+            await Intento_examen.update({ calificacion }, { where: { id_intento } });
+            intento.setDataValue('calificacion', calificacion);
+        }
+
         let numeroIntento = await Intento_examen.findAll({
             attributes: ['id_intento'],
             where: { id_examen: intento.examen.id_examen }
